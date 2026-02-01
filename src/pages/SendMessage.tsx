@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { createNotification, generateTelegramLink } from "../api/gateway";
+import { createNotification, generateTelegramLink, sendBroadcast } from "../api/gateway";
 
 export default function SendMessage() {
   const [channel, setChannel] = useState<"Email" | "Telegram" | "WhatsApp">("Email");
@@ -11,21 +11,24 @@ export default function SendMessage() {
   const [isSending, setIsSending] = useState(false);
   const [telegramLink, setTelegramLink] = useState<string | null>(null);
   const [isLinkLoading, setIsLinkLoading] = useState(false);
+  const [broadcastRecipients, setBroadcastRecipients] = useState("");
+  const [broadcastMessage, setBroadcastMessage] = useState("");
+  const [broadcastStatus, setBroadcastStatus] = useState<string | null>(null);
+  const [isBroadcasting, setIsBroadcasting] = useState(false);
 
   const isPhoneChannel = channel === "Telegram" || channel === "WhatsApp";
   const isTelegram = channel === "Telegram";
+  const typeMap = {
+    Email: "EMAIL",
+    Telegram: "TELEGRAM",
+    WhatsApp: "WHATSAPP",
+  } as const;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
     setResultId(null);
     setIsSending(true);
-
-    const typeMap = {
-      Email: "EMAIL",
-      Telegram: "TELEGRAM",
-      WhatsApp: "WHATSAPP",
-    } as const;
 
     const text = subject.trim() ? `${subject.trim()}\n${message.trim()}` : message.trim();
 
@@ -54,6 +57,31 @@ export default function SendMessage() {
       setError(err instanceof Error ? err.message : "Ошибка получения ссылки");
     } finally {
       setIsLinkLoading(false);
+    }
+  };
+
+  const handleBroadcast = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setBroadcastStatus(null);
+    setIsBroadcasting(true);
+    const recipients = broadcastRecipients
+      .split(/[,\n]/)
+      .map((value) => value.trim())
+      .filter(Boolean);
+    try {
+      const response = await sendBroadcast({
+        type: typeMap[channel],
+        text: broadcastMessage.trim(),
+        recipients,
+      });
+      setBroadcastStatus(response);
+      setBroadcastRecipients("");
+      setBroadcastMessage("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка рассылки");
+    } finally {
+      setIsBroadcasting(false);
     }
   };
 
@@ -155,6 +183,51 @@ export default function SendMessage() {
           </div>
         )}
       </form>
+
+      <div className="mt-8 border-t border-white/70 pt-6">
+        <h3 className="text-xl text-[var(--pink)]">Рассылка</h3>
+        <p className="mt-2 text-sm text-slate-600">
+          Отправьте одно сообщение сразу нескольким получателям через /notifications/broadcast.
+        </p>
+
+        <form className="mt-4 grid gap-4" onSubmit={handleBroadcast}>
+          <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            Получатели (через запятую или с новой строки)
+            <textarea
+              rows={4}
+              value={broadcastRecipients}
+              onChange={(event) => setBroadcastRecipients(event.target.value)}
+              placeholder={isPhoneChannel ? "+996 555 000 000,\n+996 700 000 000" : "user1@mail.com, user2@mail.com"}
+              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-[var(--pink)] focus:outline-none"
+            />
+          </label>
+
+          <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            Сообщение рассылки
+            <textarea
+              rows={4}
+              value={broadcastMessage}
+              onChange={(event) => setBroadcastMessage(event.target.value)}
+              placeholder="Текст для рассылки"
+              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-[var(--pink)] focus:outline-none"
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={isBroadcasting}
+            className="rounded-full border border-[var(--pink)] px-6 py-3 text-sm font-semibold text-[var(--pink)] transition hover:bg-[var(--pink)] hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {isBroadcasting ? "Запуск рассылки..." : "Запустить рассылку"}
+          </button>
+
+          {broadcastStatus && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              {broadcastStatus}
+            </div>
+          )}
+        </form>
+      </div>
     </section>
   );
 }

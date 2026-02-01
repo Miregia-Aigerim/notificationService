@@ -57,6 +57,84 @@ export function getNotification(id: string) {
   return request<NotificationResponse>(`/notifications/${id}`);
 }
 
+export function listNotifications(params?: {
+  limit?: number;
+  offset?: number;
+  type?: NotificationType;
+  status?: NotificationStatus;
+  recipient?: string;
+}) {
+  const search = new URLSearchParams();
+  if (params?.limit !== undefined) search.set("limit", String(params.limit));
+  if (params?.offset !== undefined) search.set("offset", String(params.offset));
+  if (params?.type) search.set("type", params.type);
+  if (params?.status) search.set("status", params.status);
+  if (params?.recipient) search.set("recipient", params.recipient);
+  const query = search.toString();
+  return request<NotificationResponse[]>(`/notifications${query ? `?${query}` : ""}`);
+}
+
+export type ScheduledNotificationRequest = {
+  type: NotificationType;
+  recipient: string;
+  text: string;
+  scheduledAt: string;
+};
+
+export type ScheduledNotificationResponse = {
+  id: string;
+  type: NotificationType;
+  recipient: string;
+  text: string;
+  scheduledAt: string;
+  createdAt: string;
+  status: string;
+};
+
+export function scheduleNotification(payload: ScheduledNotificationRequest) {
+  return request<ScheduledNotificationResponse>("/api/v1/scheduled-notifications", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getScheduledNotification(id: string) {
+  return request<ScheduledNotificationResponse>(`/api/v1/scheduled-notifications/${id}`);
+}
+
+export function cancelScheduledNotification(id: string) {
+  return request<void>(`/api/v1/scheduled-notifications/cancel/${id}`, {
+    method: "PUT",
+  });
+}
+
+export function listPendingScheduled() {
+  return request<ScheduledNotificationResponse[]>("/api/v1/scheduled-notifications/pending");
+}
+
+export type BroadcastRequest = {
+  type: NotificationType;
+  text: string;
+  recipients: string[];
+};
+
+export function sendBroadcast(payload: BroadcastRequest) {
+  return fetch(`${API_BASE}/notifications/broadcast`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: JSON.stringify(payload),
+  }).then(async (response) => {
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Ошибка запроса");
+    }
+    return response.text();
+  });
+}
+
 export async function generateTelegramLink(userId?: string) {
   const query = userId ? `?userId=${encodeURIComponent(userId)}` : "";
   const response = await fetch(`${API_BASE}/api/telegram/generate-link${query}`, {

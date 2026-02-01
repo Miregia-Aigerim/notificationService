@@ -6,8 +6,10 @@ import SendMessage from "./pages/SendMessage";
 import CheckStatus from "./pages/CheckStatus";
 import History from "./pages/History";
 import Scheduled from "./pages/Scheduled";
+import About from "./pages/About";
+import Contacts from "./pages/Contacts";
 
-type PageKey = "dashboard" | "send" | "status" | "history" | "scheduled";
+type PageKey = "dashboard" | "send" | "status" | "history" | "scheduled" | "about" | "contacts";
 
 export default function App() {
   const [page, setPage] = useState<PageKey>("dashboard");
@@ -22,6 +24,10 @@ export default function App() {
         return { title: "История уведомлений", subtitle: "Список последних рассылок и статусы их доставки." };
       case "scheduled":
         return { title: "Запланированные", subtitle: "Запланируйте уведомления, чтобы они уходили вовремя." };
+      case "about":
+        return { title: "О проекте", subtitle: "Технологии, команда и цель Notification Service 1.0." };
+      case "contacts":
+        return { title: "Контакты", subtitle: "Свяжитесь с нашей командой — мы рядом." };
       default:
         return { title: "Главная", subtitle: "Главный обзор центра уведомлений и свежая статистика." };
     }
@@ -32,12 +38,20 @@ export default function App() {
       <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[280px_1fr]">
         <Sidebar currentPage={page} onNavigate={setPage} />
         <main className="flex flex-col gap-6">
-          <Header title={pageMeta.title} subtitle={pageMeta.subtitle} onNavigateHome={() => setPage("dashboard")} />
+          <Header
+            title={pageMeta.title}
+            subtitle={pageMeta.subtitle}
+            onNavigateHome={() => setPage("dashboard")}
+            onNavigateAbout={() => setPage("about")}
+            onNavigateContacts={() => setPage("contacts")}
+          />
           {page === "dashboard" && <Dashboard onNavigate={setPage} />}
           {page === "send" && <SendMessage />}
           {page === "status" && <CheckStatus />}
           {page === "history" && <History />}
           {page === "scheduled" && <Scheduled />}
+          {page === "about" && <About />}
+          {page === "contacts" && <Contacts />}
         </main>
       </div>
     </div>
