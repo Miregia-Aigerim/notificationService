@@ -74,6 +74,20 @@ export function listNotifications(params?: {
   return request<NotificationResponse[]>(`/notifications${query ? `?${query}` : ""}`);
 }
 
+export interface ChannelStatsResponse {
+  // Добавляем индексную сигнатуру для решения ошибки 7053
+  [key: string]: {
+    sent: number;
+    pending: number;
+  } | undefined;
+
+}
+
+
+export function getChannelStats() {
+  return request<ChannelStatsResponse>(`/stats/channels`);
+}
+
 export type ScheduledNotificationRequest = {
   type: NotificationType;
   recipient: string;
@@ -147,4 +161,17 @@ export async function generateTelegramLink(userId?: string) {
   }
 
   return response.text();
+}
+
+
+export interface StatsResponse {
+  totalSent: number;
+  pending: number;
+  scheduled: number;
+  avgDelivery: number; 
+  distribution: Record<string, number>;
+}
+
+export function getStats() {
+  return request<StatsResponse>("/api/v1/stats");
 }

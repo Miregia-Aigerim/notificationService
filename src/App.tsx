@@ -3,13 +3,14 @@ import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import SendMessage from "./pages/SendMessage";
+import Broadcast from "./pages/Broadcast";
 import CheckStatus from "./pages/CheckStatus";
 import History from "./pages/History";
 import Scheduled from "./pages/Scheduled";
 import About from "./pages/About";
 import Contacts from "./pages/Contacts";
 
-type PageKey = "dashboard" | "send" | "status" | "history" | "scheduled" | "about" | "contacts";
+type PageKey = "dashboard" | "send" | "broadcast" | "status" | "history" | "scheduled" | "about" | "contacts";
 
 export default function App() {
   const [page, setPage] = useState<PageKey>("dashboard");
@@ -26,6 +27,8 @@ export default function App() {
         return { title: "Запланированные", subtitle: "Запланируйте уведомления, чтобы они уходили вовремя." };
       case "about":
         return { title: "О проекте", subtitle: "Технологии, команда и цель Notification Service 1.0." };
+      case "broadcast":
+        return { title: "Рассылка", subtitle: "Отправьте сообщение сразу нескольким получателям." };
       case "contacts":
         return { title: "Контакты", subtitle: "Свяжитесь с нашей командой — мы рядом." };
       default:
@@ -47,6 +50,7 @@ export default function App() {
           />
           {page === "dashboard" && <Dashboard onNavigate={setPage} />}
           {page === "send" && <SendMessage />}
+          {page === "broadcast" && <Broadcast />}
           {page === "status" && <CheckStatus />}
           {page === "history" && <History />}
           {page === "scheduled" && <Scheduled />}

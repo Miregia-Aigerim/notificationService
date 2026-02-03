@@ -1,43 +1,107 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import StatCard from "../components/StatCard";
-
-const stats = [
-  { title: "Всего отправлено", value: "12 480", caption: "+18% за неделю" },
-  { title: "В ожидании", value: "214", caption: "Проверка каналов" },
-  { title: "Запланировано", value: "36", caption: "Утренние рассылки" },
-  { title: "Скорость", value: "1.4 сек", caption: "Средняя доставка" },
-];
+import { getStats, getChannelStats, StatsResponse, ChannelStatsResponse } from "../api/gateway";
 
 type DashboardProps = {
-  onNavigate: (page: "send" | "status" | "history" | "scheduled") => void;
+  onNavigate: (page: "send" | "broadcast" | "status" | "history" | "scheduled") => void;
 };
 
 export default function Dashboard({ onNavigate }: DashboardProps) {
+  const [stats, setStats] = useState<StatsResponse | null>(null);
+  const [channelStats, setChannelStats] = useState<ChannelStatsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        const [data, channels] = await Promise.allSettled([getStats(), getChannelStats()]);
+        if (!cancelled) {
+          if (data.status === "fulfilled") setStats(data.value);
+          if (channels.status === "fulfilled") setChannelStats(channels.value);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Ошибка загрузки данных");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchStats();
+    const id = setInterval(fetchStats, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, []);
+
+ const statItems = [
+  { 
+    title: "Всего отправлено", 
+    value: stats?.totalSent !== undefined ? stats.totalSent.toString() : "—", 
+    caption: "За неделю" 
+  },
+  { 
+    title: "В ожидании", 
+    value: stats?.pending !== undefined ? stats.pending.toString() : "—", 
+    caption: "Проверка каналов" 
+  },
+  { 
+    title: "Запланировано", 
+    value: stats?.scheduled !== undefined ? stats.scheduled.toString() : "—", 
+    caption: "Утренние рассылки" 
+  },
+  { 
+    title: "Скорость", 
+    // Округляем число и добавляем единицу измерения, превращая в строку
+    value: stats?.avgDelivery ? `${stats.avgDelivery.toFixed(2)}с` : "—", 
+    caption: "Средняя доставка" 
+  },
+];
+
   return (
     <section className="page-appear space-y-6">
+      <div className="flex items-center justify-between">
+        <div />
+        <div className="text-sm text-slate-500">
+          {loading ? "Загрузка статистики…" : error ? `Ошибка: ${error}` : "Обновлено"}
+        </div>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
+        {statItems.map((stat) => (
           <StatCard key={stat.title} {...stat} />
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-[0_20px_45px_rgba(15,15,20,0.1)]">
-          <h3 className="text-xl">Активность по каналам</h3>
-          <p className="mt-2 text-sm text-slate-600">
-            Здесь можно будет визуализировать статистику по Email, SMS и push-уведомлениям.
-          </p>
-          <div className="mt-6 grid gap-3">
+        <div className="col-span-1 rounded-3xl border border-white/70 bg-white/70 p-4">
+          <h4 className="text-sm font-semibold">Статистика по каналам</h4>
+          {!channelStats && <p className="mt-2 text-xs text-slate-500">Данные по каналам недоступны</p>}
+          {channelStats && (
+          <div className="mt-3 space-y-2">
             {[
-              { label: "Email", value: "62%" },
-              { label: "SMS", value: "24%" },
-              { label: "Push", value: "14%" },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between rounded-2xl bg-white px-4 py-3">
-                <span className="text-sm font-semibold text-slate-700">{item.label}</span>
-                <span className="text-sm text-[var(--pink)]">{item.value}</span>
-              </div>
-            ))}
+              { key: "EMAIL", label: "Email" },
+              { key: "TELEGRAM", label: "Telegram" },
+              { key: "WHATSAPP", label: "WhatsApp" },
+            ].map((c) => {
+              const percentage = channelStats[c.key]; 
+              return (
+                <div key={c.key} className="flex items-center justify-between rounded-lg bg-white px-3 py-2">
+                  <div>
+                    <div className="text-sm font-medium text-slate-700">{c.label}</div>
+                    <div className="text-xs text-slate-500">Доля в рассылках</div>
+                  </div>
+                  <div className="text-sm text-[var(--pink)] font-semibold">
+                    {percentage !== undefined ? `${percentage}%` : "0%"}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        )}
         </div>
         <div className="rounded-3xl border border-white/70 bg-[var(--pink)]/10 p-6 shadow-[0_20px_45px_rgba(15,15,20,0.12)]">
           <h3 className="text-xl text-[var(--pink)]">Быстрые действия</h3>

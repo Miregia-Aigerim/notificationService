@@ -1,7 +1,7 @@
 import React from "react";
 import oLogo from "../Лого_О!_НУР_Телеком.png";
 
-type PageKey = "dashboard" | "send" | "status" | "history" | "scheduled";
+type PageKey = "dashboard" | "send" | "broadcast" | "status" | "history" | "scheduled";
 
 type SidebarProps = {
   currentPage: PageKey;
@@ -10,6 +10,7 @@ type SidebarProps = {
 
 const navItems: { key: PageKey; label: string; description: string }[] = [
   { key: "send", label: "Отправить сообщение", description: "Создать уведомление" },
+  { key: "broadcast", label: "Рассылка", description: "Массовая отправка" },
   { key: "status", label: "Проверить статус", description: "Поиск по ID" },
   { key: "history", label: "История уведомлений", description: "Все отправки" },
   { key: "scheduled", label: "Запланированные", description: "Очередь задач" },
