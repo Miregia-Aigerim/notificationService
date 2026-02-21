@@ -1,0 +1,94 @@
+{
+  "groups": [
+    {
+      "name": "app",
+      "type": "kg.notifications.telegram.config.AppProperties",
+      "sourceType": "kg.notifications.telegram.config.AppProperties"
+    },
+    {
+      "name": "app.link-code",
+      "type": "kg.notifications.telegram.config.AppProperties$LinkCode",
+      "sourceType": "kg.notifications.telegram.config.AppProperties",
+      "sourceMethod": "getLinkCode()"
+    },
+    {
+      "name": "app.rabbit",
+      "type": "kg.notifications.telegram.config.AppProperties$Rabbit",
+      "sourceType": "kg.notifications.telegram.config.AppProperties",
+      "sourceMethod": "getRabbit()"
+    },
+    {
+      "name": "app.telegram",
+      "type": "kg.notifications.telegram.config.AppProperties$Telegram",
+      "sourceType": "kg.notifications.telegram.config.AppProperties",
+      "sourceMethod": "getTelegram()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.link-code.ttl-minutes",
+      "type": "java.lang.Integer",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$LinkCode",
+      "defaultValue": 60
+    },
+    {
+      "name": "app.rabbit.exchange-notification",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.exchange-status",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.queue-status-gateway",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.queue-telegram",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.queue-telegram-registration",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.routing-telegram",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.routing-telegram-registration",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.telegram-dlq",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.rabbit.telegram-retry-queues",
+      "type": "java.util.List<java.lang.String>",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Rabbit"
+    },
+    {
+      "name": "app.telegram.bot-name",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Telegram"
+    },
+    {
+      "name": "app.telegram.bot-token",
+      "type": "java.lang.String",
+      "sourceType": "kg.notifications.telegram.config.AppProperties$Telegram"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

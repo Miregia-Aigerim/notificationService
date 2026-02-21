@@ -1,0 +1,16 @@
+kg\notifications\email\service\DlqService.class
+kg\notifications\email\service\impl\EmailRetryServiceImpl.class
+kg\notifications\email\dto\StatusEventDto.class
+kg\notifications\email\dto\NotificationCommandDto.class
+kg\notifications\email\service\impl\NotificationServiceImpl.class
+kg\notifications\email\service\impl\DlqServiceImpl.class
+kg\notifications\email\config\RabbitConfig.class
+kg\notifications\email\config\AppProperties$Rabbit.class
+kg\notifications\email\EmailWorkerApplication.class
+kg\notifications\email\messaging\EmailEventListener.class
+kg\notifications\email\config\AppProperties.class
+kg\notifications\email\dto\NotificationType.class
+kg\notifications\email\service\EmailRetryService.class
+kg\notifications\email\messaging\StatusEventPublisher.class
+kg\notifications\email\dto\NotificationStatus.class
+kg\notifications\email\service\NotificationService.class

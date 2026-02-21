@@ -1,0 +1,15 @@
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\DlqService.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\messaging\StatusEventPublisher.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\dto\NotificationType.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\impl\EmailRetryServiceImpl.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\NotificationService.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\config\AppProperties.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\EmailRetryService.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\dto\NotificationStatus.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\impl\NotificationServiceImpl.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\service\impl\DlqServiceImpl.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\messaging\EmailEventListener.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\config\RabbitConfig.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\dto\StatusEventDto.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\dto\NotificationCommandDto.java
+D:\projects\notification-service\email-worker\src\main\java\kg\notifications\email\EmailWorkerApplication.java
